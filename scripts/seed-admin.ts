@@ -37,7 +37,7 @@ function fail(message: string): never {
 }
 
 async function main() {
-  const name = arg("name") ?? process.env.SEED_ADMIN_NAME ?? "Admin";
+  const name = arg("name") || process.env.SEED_ADMIN_NAME?.trim() || "Admin";
   const email = (
     arg("email") ??
     process.env.SEED_ADMIN_EMAIL ??

@@ -56,8 +56,11 @@ export async function signIn(
       email: { $in: [identifier, resolvedEmail] },
     });
 
+    // `||` rather than `??`: a variable set to an empty string on the host (as
+    // Vercel allows) must fall back too, or the seeded admin gets an empty
+    // name and fails validation.
     const defaultSeedEmail = (
-      process.env.SEED_ADMIN_EMAIL ?? "admin@overstandcooperative.ng"
+      process.env.SEED_ADMIN_EMAIL?.trim() || "admin@overstandcooperative.ng"
     ).toLowerCase();
     const defaultSeedPassword = process.env.SEED_ADMIN_PASSWORD ?? "123456789";
 
@@ -71,7 +74,7 @@ export async function signIn(
     ) {
       const passwordHash = await hashPassword(defaultSeedPassword);
       user = await AdminUser.create({
-        name: process.env.SEED_ADMIN_NAME ?? "Admin",
+        name: process.env.SEED_ADMIN_NAME?.trim() || "Admin",
         email:
           resolvedEmail === defaultSeedEmail ? defaultSeedEmail : resolvedEmail,
         passwordHash,
